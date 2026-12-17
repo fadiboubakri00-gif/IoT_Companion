@@ -13,7 +13,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Scan for secrets and vulnerable dependencies (Trivy)
         uses: aquasecurity/trivy-action@v0.36.0
@@ -25,7 +25,7 @@ jobs:
           exit-code: '1'
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '21'
