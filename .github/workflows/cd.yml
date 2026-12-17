@@ -1,0 +1,131 @@
+name: Mobile CD
+
+on:
+  push:
+    branches:
+      - release
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  deploy-staging:
+    name: Build & Publish Pre-Production APK (Staging)
+    if: github.ref == 'refs/heads/release'
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.6'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies & run tests
+        run: |
+          flutter pub get
+          flutter test
+
+      - name: Decode Android keystore & configure signing
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
+          cat <<EOF > android/key.properties
+          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Build Pre-Production APK (Staging)
+        # Switch to -t lib/main_remote.dart once your remote entrypoint is created
+        run: |
+          flutter build apk --release \
+            -t lib/main.dart \
+            --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL }} \
+            --dart-define=APP_ENV=staging
+
+      - name: Publish GitHub Pre-Release for QA
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: rc-${{ github.run_number }}
+          name: Pre-Release RC-${{ github.run_number }} (Staging)
+          prerelease: true
+          files: build/app/outputs/flutter-apk/app-release.apk
+          generate_release_notes: true
+
+      - name: Clean up signing files
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
+
+  deploy-production:
+    name: Build & Publish Production APK
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.6'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies & run tests
+        run: |
+          flutter pub get
+          flutter test
+
+      - name: Decode Android keystore & configure signing
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
+          cat <<EOF > android/key.properties
+          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Build Signed & Obfuscated Production APK
+        # Switch to -t lib/main_remote.dart once your remote entrypoint is created
+        run: |
+          flutter build apk --release \
+            -t lib/main.dart \
+            --obfuscate \
+            --split-debug-info=build/symbols \
+            --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL }} \
+            --dart-define=APP_ENV=production
+
+      - name: Publish Official Production GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Release v1.0.${{ github.run_number }} (Production)
+          prerelease: false
+          files: build/app/outputs/flutter-apk/app-release.apk
+          generate_release_notes: true
+
+      - name: Clean up signing files
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
