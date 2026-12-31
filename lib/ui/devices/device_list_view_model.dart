@@ -66,30 +66,32 @@ class DeviceListViewModel extends ChangeNotifier {
   /// Devices matching the current search query, status filter, and group filter.
   List<Device> get filteredDevices {
     final query = _searchQuery.trim().toLowerCase();
-    return _allDevices.where((device) {
-      if (query.isNotEmpty) {
-        final matchesId = device.id.toLowerCase().contains(query);
-        final matchesName = device.name.toLowerCase().contains(query);
-        if (!matchesId && !matchesName) return false;
-      }
+    return _allDevices
+        .where((device) {
+          if (query.isNotEmpty) {
+            final matchesId = device.id.toLowerCase().contains(query);
+            final matchesName = device.name.toLowerCase().contains(query);
+            if (!matchesId && !matchesName) return false;
+          }
 
-      switch (_statusFilter) {
-        case DeviceStatusFilter.all:
-          break;
-        case DeviceStatusFilter.online:
-          if (!device.isOnline) return false;
-        case DeviceStatusFilter.offline:
-          if (!device.isOffline) return false;
-        case DeviceStatusFilter.lowBattery:
-          if (!device.isLowBattery) return false;
-      }
+          switch (_statusFilter) {
+            case DeviceStatusFilter.all:
+              break;
+            case DeviceStatusFilter.online:
+              if (!device.isOnline) return false;
+            case DeviceStatusFilter.offline:
+              if (!device.isOffline) return false;
+            case DeviceStatusFilter.lowBattery:
+              if (!device.isLowBattery) return false;
+          }
 
-      if (_selectedGroup != null && device.groupName != _selectedGroup) {
-        return false;
-      }
+          if (_selectedGroup != null && device.groupName != _selectedGroup) {
+            return false;
+          }
 
-      return true;
-    }).toList(growable: false);
+          return true;
+        })
+        .toList(growable: false);
   }
 
   void setSearchQuery(String query) {

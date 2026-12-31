@@ -10,10 +10,7 @@ import 'device_repository.dart';
 /// persisting snapshots in [EncryptedCacheService], and falling back to cached
 /// read-only data when offline or unreachable.
 class DeviceRepositoryRemote implements DeviceRepository {
-  DeviceRepositoryRemote({
-    required this._apiDio,
-    required this._cacheService,
-  });
+  DeviceRepositoryRemote({required this._apiDio, required this._cacheService});
 
   static const String devicesEndpoint = '/api/devices';
 
@@ -60,7 +57,9 @@ class DeviceRepositoryRemote implements DeviceRepository {
     if (rows.isNotEmpty) {
       return Result.ok(
         DeviceSnapshot(
-          devices: rows.map(DeviceCacheMapper.fromCached).toList(growable: false),
+          devices: rows
+              .map(DeviceCacheMapper.fromCached)
+              .toList(growable: false),
           isFromCache: true,
           lastSyncedAt: lastSyncedAt,
         ),

@@ -10,10 +10,7 @@ import 'device_list_view_model.dart';
 /// Searchable and filterable inventory of accessible IoT devices styled after
 /// `IoT_companion_frontend/devices.html`.
 class DeviceListScreen extends StatefulWidget {
-  const DeviceListScreen({
-    required this.viewModel,
-    super.key,
-  });
+  const DeviceListScreen({required this.viewModel, super.key});
 
   final DeviceListViewModel viewModel;
 
@@ -217,7 +214,9 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
                                     _searchController.clear();
                                     vm.clearFilters();
                                   },
-                                  child: const Text('Réinitialiser les filtres'),
+                                  child: const Text(
+                                    'Réinitialiser les filtres',
+                                  ),
                                 ),
                               ],
                             ],

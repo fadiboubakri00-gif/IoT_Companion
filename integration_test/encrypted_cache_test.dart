@@ -26,18 +26,15 @@ void main() {
       await cache.clearAll();
 
       final syncedAt = DateTime.now();
-      await cache.replaceDevices(
-        [
-          CachedDevicesCompanion.insert(
-            id: 'DEV-INT-01',
-            name: 'Capteur Intégration',
-            status: 'online',
-            batteryLevel: const Value(91),
-            groupName: const Value('Serre Nord'),
-          ),
-        ],
-        syncedAt: syncedAt,
-      );
+      await cache.replaceDevices([
+        CachedDevicesCompanion.insert(
+          id: 'DEV-INT-01',
+          name: 'Capteur Intégration',
+          status: 'online',
+          batteryLevel: const Value(91),
+          groupName: const Value('Serre Nord'),
+        ),
+      ], syncedAt: syncedAt);
 
       expect(await dbFile.exists(), isTrue);
       final rows = await cache.getCachedDevices();
@@ -62,16 +59,13 @@ void main() {
       // Re-opening after clearSession() must create a fresh encrypted DB with
       // a new key without throwing SqliteException(26).
       expect(await cache.getCachedDevices(), isEmpty);
-      await cache.replaceDevices(
-        [
-          CachedDevicesCompanion.insert(
-            id: 'DEV-INT-02',
-            name: 'Nouveau Capteur',
-            status: 'online',
-          ),
-        ],
-        syncedAt: DateTime.now(),
-      );
+      await cache.replaceDevices([
+        CachedDevicesCompanion.insert(
+          id: 'DEV-INT-02',
+          name: 'Nouveau Capteur',
+          status: 'online',
+        ),
+      ], syncedAt: DateTime.now());
       final reloaded = await cache.getCachedDevices();
       expect(reloaded.single.id, 'DEV-INT-02');
       await cache.clearAll();

@@ -47,9 +47,7 @@ class EncryptedCacheService {
   }
 
   /// Creates a service backed by fresh in-memory databases (for tests).
-  factory EncryptedCacheService.inMemory({
-    required TokenStorage tokenStorage,
-  }) {
+  factory EncryptedCacheService.inMemory({required TokenStorage tokenStorage}) {
     return EncryptedCacheService(
       tokenStorage: tokenStorage,
       databaseFactory: AppDatabase.inMemory,

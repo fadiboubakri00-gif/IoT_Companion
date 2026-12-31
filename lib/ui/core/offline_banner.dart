@@ -5,10 +5,7 @@ import 'app_theme.dart';
 /// Warning banner displayed when data is served from the local cache while
 /// offline, showing the timestamp of the last successful synchronization.
 class OfflineBanner extends StatelessWidget {
-  const OfflineBanner({
-    this.lastSyncedAt,
-    super.key,
-  });
+  const OfflineBanner({this.lastSyncedAt, super.key});
 
   final DateTime? lastSyncedAt;
 
@@ -41,11 +38,7 @@ class OfflineBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.cloud_off,
-            size: 18,
-            color: AppColors.warningText,
-          ),
+          const Icon(Icons.cloud_off, size: 18, color: AppColors.warningText),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

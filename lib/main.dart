@@ -19,10 +19,7 @@ void main() {
 }
 
 class IoTCompanionApp extends StatelessWidget {
-  const IoTCompanionApp({
-    required this.providers,
-    super.key,
-  });
+  const IoTCompanionApp({required this.providers, super.key});
 
   final List<SingleChildWidget> providers;
 

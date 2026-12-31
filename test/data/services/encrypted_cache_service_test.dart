@@ -11,63 +11,59 @@ import '../../test_helpers.dart';
 
 void main() {
   group('EncryptedCacheService', () {
-    test(
-      'persists devices, sync metadata, closes DB, deletes key, and lazily reopens',
-      () async {
-        final storage = InMemoryTokenStorage();
-        await storage.getOrCreateDatabaseKey();
-        var openedCount = 0;
-        final cache = EncryptedCacheService(
-          tokenStorage: storage,
-          databaseFactory: () {
-            openedCount++;
-            return AppDatabase.inMemory();
-          },
-          databaseFileResolver: () async => null,
-        );
-        addTearDown(cache.close);
+    test('persists devices, sync metadata, closes DB, deletes key, and lazily reopens', () async {
+      final storage = InMemoryTokenStorage();
+      await storage.getOrCreateDatabaseKey();
+      var openedCount = 0;
+      final cache = EncryptedCacheService(
+        tokenStorage: storage,
+        databaseFactory: () {
+          openedCount++;
+          return AppDatabase.inMemory();
+        },
+        databaseFileResolver: () async => null,
+      );
+      addTearDown(cache.close);
 
-        expect(cache.isOpen, isFalse);
+      expect(cache.isOpen, isFalse);
 
-        final syncedAt = DateTime(2026, 12, 26, 20, 0);
-        await cache.replaceDevices(
-          [
-            CachedDevicesCompanion.insert(
-              id: 'DEV-01',
-              name: 'Capteur Nord',
-              status: 'online',
-              batteryLevel: const Value(80),
-              groupName: const Value('Serre Nord'),
-            ),
-          ],
-          syncedAt: syncedAt,
-        );
+      final syncedAt = DateTime(2026, 12, 26, 20, 0);
+      await cache.replaceDevices([
+        CachedDevicesCompanion.insert(
+          id: 'DEV-01',
+          name: 'Capteur Nord',
+          status: 'online',
+          batteryLevel: const Value(80),
+          groupName: const Value('Serre Nord'),
+        ),
+      ], syncedAt: syncedAt);
 
-        expect(cache.isOpen, isTrue);
-        expect(openedCount, 1);
-        final rows = await cache.getCachedDevices();
-        expect(rows.length, 1);
-        expect(rows.first.id, 'DEV-01');
-        expect(await cache.getLastSyncedAt(), syncedAt);
+      expect(cache.isOpen, isTrue);
+      expect(openedCount, 1);
+      final rows = await cache.getCachedDevices();
+      expect(rows.length, 1);
+      expect(rows.first.id, 'DEV-01');
+      expect(await cache.getLastSyncedAt(), syncedAt);
 
-        await cache.clearAll();
+      await cache.clearAll();
 
-        expect(cache.isOpen, isFalse);
-        expect(storage.databaseKey, isNull);
-        expect(storage.deleteDbKeyCalls, 1);
+      expect(cache.isOpen, isFalse);
+      expect(storage.databaseKey, isNull);
+      expect(storage.deleteDbKeyCalls, 1);
 
-        // Next read lazily opens a brand-new empty DB.
-        expect(await cache.getCachedDevices(), isEmpty);
-        expect(await cache.getLastSyncedAt(), isNull);
-        expect(cache.isOpen, isTrue);
-        expect(openedCount, 2);
-      },
-    );
+      // Next read lazily opens a brand-new empty DB.
+      expect(await cache.getCachedDevices(), isEmpty);
+      expect(await cache.getLastSyncedAt(), isNull);
+      expect(cache.isOpen, isTrue);
+      expect(openedCount, 2);
+    });
 
     test(
       'clearAll() deletes .db file and -wal/-shm/-journal sidecars from disk',
       () async {
-        final tempDir = await Directory.systemTemp.createTemp('iot_cache_test_');
+        final tempDir = await Directory.systemTemp.createTemp(
+          'iot_cache_test_',
+        );
         addTearDown(() async {
           if (await tempDir.exists()) {
             await tempDir.delete(recursive: true);
@@ -109,16 +105,13 @@ void main() {
       final cache = EncryptedCacheService.inMemory(tokenStorage: storage);
       addTearDown(cache.close);
 
-      await cache.replaceDevices(
-        [
-          CachedDevicesCompanion.insert(
-            id: 'DEV-99',
-            name: 'Test Sensor',
-            status: 'online',
-          ),
-        ],
-        syncedAt: DateTime(2026, 12, 26, 20, 30),
-      );
+      await cache.replaceDevices([
+        CachedDevicesCompanion.insert(
+          id: 'DEV-99',
+          name: 'Test Sensor',
+          status: 'online',
+        ),
+      ], syncedAt: DateTime(2026, 12, 26, 20, 30));
 
       final authRepo = AuthRepositoryLocal(
         tokenStorage: storage,

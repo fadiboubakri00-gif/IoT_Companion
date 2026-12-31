@@ -46,10 +46,13 @@ List<SingleChildWidget> providersLocal({
 }) {
   final storage =
       tokenStorage ?? (useEncryptedDiskCache ? SecureStorageService() : null);
-  final ownsCache = cacheService == null && useEncryptedDiskCache && storage != null;
+  final ownsCache =
+      cacheService == null && useEncryptedDiskCache && storage != null;
   final cache =
       cacheService ??
-      (ownsCache ? EncryptedCacheService.encrypted(tokenStorage: storage) : null);
+      (ownsCache
+          ? EncryptedCacheService.encrypted(tokenStorage: storage)
+          : null);
 
   return [
     if (storage != null) Provider<TokenStorage>.value(value: storage),

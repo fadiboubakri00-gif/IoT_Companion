@@ -202,9 +202,7 @@ class _StatsGrid extends StatelessWidget {
           key: const Key('stat_offline'),
           value: '$offlineCount',
           label: 'Hors ligne',
-          subtitle: offlineCount == 0
-              ? 'Parc disponible'
-              : 'À vérifier',
+          subtitle: offlineCount == 0 ? 'Parc disponible' : 'À vérifier',
           accentColor: const Color(0xFFDC2626),
         ),
         _StatCard(

@@ -64,7 +64,9 @@ void main() {
     expect(find.byKey(const Key('offline_banner')), findsNothing);
   });
 
-  testWidgets('displays OfflineBanner when serving cached data', (tester) async {
+  testWidgets('displays OfflineBanner when serving cached data', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MultiProvider(
         providers: providersLocal(deviceRepository: _CachedDeviceRepository()),
