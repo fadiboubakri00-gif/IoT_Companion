@@ -7,14 +7,16 @@ import 'package:dpop_flutter/testing.dart';
 import 'package:iot_mompanion_mobile/data/services/dpop_crypto_service.dart';
 import 'package:iot_mompanion_mobile/data/services/secure_storage_service.dart';
 
-/// In-memory [TokenStorage] fake for unit tests.
+/// In-memory TokenStorage fake for unit tests.
 class InMemoryTokenStorage implements TokenStorage {
-  InMemoryTokenStorage({this.accessToken, this.refreshToken});
+  InMemoryTokenStorage({this.accessToken, this.refreshToken, this.databaseKey});
 
   String? accessToken;
   String? refreshToken;
+  String? databaseKey;
   int clearCalls = 0;
   int saveCalls = 0;
+  int deleteDbKeyCalls = 0;
 
   @override
   Future<String?> readAccessToken() async => accessToken;
@@ -37,6 +39,18 @@ class InMemoryTokenStorage implements TokenStorage {
     clearCalls++;
     accessToken = null;
     refreshToken = null;
+  }
+
+  @override
+  Future<String> getOrCreateDatabaseKey() async {
+    databaseKey ??= 'in-memory-test-db-key-32-bytes-0000';
+    return databaseKey!;
+  }
+
+  @override
+  Future<void> deleteDatabaseKey() async {
+    deleteDbKeyCalls++;
+    databaseKey = null;
   }
 }
 

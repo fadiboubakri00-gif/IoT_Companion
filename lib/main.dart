@@ -7,6 +7,8 @@ import 'config/dependencies.dart';
 import 'data/repositories/auth_repository.dart';
 import 'routing/app_router.dart';
 import 'ui/core/app_theme.dart';
+import 'ui/dashboard/dashboard_view_model.dart';
+import 'ui/devices/device_list_view_model.dart';
 import 'ui/login/login_view_model.dart';
 
 /// Default entry point delegating to the remote environment.
@@ -17,7 +19,10 @@ void main() {
 }
 
 class IoTCompanionApp extends StatelessWidget {
-  const IoTCompanionApp({required this.providers, super.key});
+  const IoTCompanionApp({
+    required this.providers,
+    super.key,
+  });
 
   final List<SingleChildWidget> providers;
 
@@ -47,6 +52,8 @@ class _IoTCompanionRouterHostState extends State<_IoTCompanionRouterHost> {
     _router = createAppRouter(
       authRepository: context.read<AuthRepository>(),
       loginViewModel: context.read<LoginViewModel>(),
+      dashboardViewModel: context.read<DashboardViewModel>(),
+      deviceListViewModel: context.read<DeviceListViewModel>(),
     );
   }
 

@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Abstraction over secure key/value storage for opaque Nested JWT access tokens
-/// and rotating refresh tokens.
+/// Abstraction over secure key/value storage for opaque Nested JWT access tokens,
+/// rotating refresh tokens, and the local encrypted cache database key.
 abstract interface class TokenStorage {
   Future<String?> readAccessToken();
   Future<String?> readRefreshToken();
@@ -16,6 +18,13 @@ abstract interface class TokenStorage {
 
   /// Deletes all stored tokens.
   Future<void> clearTokens();
+
+  /// Reads the local database encryption key or generates and stores a random
+  /// 256-bit (32-byte) key on first launch.
+  Future<String> getOrCreateDatabaseKey();
+
+  /// Deletes the local database encryption key.
+  Future<void> deleteDatabaseKey();
 }
 
 /// Hardware-backed secure storage implementation using `flutter_secure_storage`
@@ -33,6 +42,7 @@ class SecureStorageService implements TokenStorage {
 
   static const String _accessTokenKey = 'iot_companion.access_token';
   static const String _refreshTokenKey = 'iot_companion.refresh_token';
+  static const String _dbKeyStorageKey = 'encrypted_cache_db_key';
 
   final FlutterSecureStorage _storage;
   Future<void> _lock = Future<void>.value();
@@ -76,6 +86,22 @@ class SecureStorageService implements TokenStorage {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
   });
+
+  @override
+  Future<String> getOrCreateDatabaseKey() => _synchronized(() async {
+    final existing = await _storage.read(key: _dbKeyStorageKey);
+    if (existing != null && existing.isNotEmpty) return existing;
+
+    final random = Random.secure();
+    final bytes = List<int>.generate(32, (_) => random.nextInt(256));
+    final key = base64UrlEncode(bytes);
+    await _storage.write(key: _dbKeyStorageKey, value: key);
+    return key;
+  });
+
+  @override
+  Future<void> deleteDatabaseKey() =>
+      _synchronized(() => _storage.delete(key: _dbKeyStorageKey));
 
   Future<T> _synchronized<T>(Future<T> Function() action) {
     final previous = _lock;

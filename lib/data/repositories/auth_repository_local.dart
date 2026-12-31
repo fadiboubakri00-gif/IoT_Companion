@@ -1,6 +1,7 @@
 import '../../domain/models/user.dart';
 import '../../utils/result.dart';
 import '../services/dpop_crypto_service.dart';
+import '../services/local/encrypted_cache_service.dart';
 import '../services/secure_storage_service.dart';
 import 'auth_repository.dart';
 
@@ -18,12 +19,14 @@ class AuthRepositoryLocal extends AuthRepository {
   AuthRepositoryLocal({
     this._tokenStorage,
     this._dpopService,
+    this._encryptedCacheService,
     this._validMfaCode = '123456',
     this._simulatedDelay = Duration.zero,
   });
 
   final TokenStorage? _tokenStorage;
   final DpopCryptoService? _dpopService;
+  final EncryptedCacheService? _encryptedCacheService;
   final String _validMfaCode;
   final Duration _simulatedDelay;
 
@@ -171,6 +174,7 @@ class AuthRepositoryLocal extends AuthRepository {
     if (deleteDpopKey) {
       await _dpopService?.deleteKeyPair();
     }
+    await _encryptedCacheService?.clearAll();
     _currentUser = null;
     _pendingUser = null;
     _pendingEmail = null;

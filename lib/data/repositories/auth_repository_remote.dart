@@ -4,6 +4,7 @@ import '../../domain/models/user.dart';
 import '../../utils/result.dart';
 import '../model/auth_dto.dart';
 import '../services/dpop_crypto_service.dart';
+import '../services/local/encrypted_cache_service.dart';
 import '../services/secure_storage_service.dart';
 import 'auth_repository.dart';
 
@@ -15,6 +16,7 @@ class AuthRepositoryRemote extends AuthRepository {
     required this._apiDio,
     required this._tokenStorage,
     required this._dpopService,
+    this._encryptedCacheService,
   });
 
   static const String loginEndpoint = '/api/auth/login';
@@ -26,6 +28,7 @@ class AuthRepositoryRemote extends AuthRepository {
   final Dio _apiDio;
   final TokenStorage _tokenStorage;
   final DpopCryptoService _dpopService;
+  final EncryptedCacheService? _encryptedCacheService;
 
   AuthStatus _status = AuthStatus.unauthenticated;
   User? _currentUser;
@@ -264,6 +267,7 @@ class AuthRepositoryRemote extends AuthRepository {
     if (deleteDpopKey) {
       await _dpopService.deleteKeyPair();
     }
+    await _encryptedCacheService?.clearAll();
     _currentUser = null;
     _pendingMfaChallengeId = null;
     _pendingEmail = null;

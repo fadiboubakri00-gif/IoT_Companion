@@ -175,12 +175,6 @@ class _LoginScreenState extends State<LoginScreen> {
             loading: vm.loginCommand.running,
             onPressed: vm.isBusy ? null : _submitCredentials,
           ),
-          const SizedBox(height: 14),
-          const Text(
-            'Authentification sécurisée Zero Trust (DPoP + TLS 1.2+)',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 11, color: AppColors.textMuted),
-          ),
         ],
       ),
     );
